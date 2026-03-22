@@ -1,0 +1,147 @@
+video source = https://penta.udemy.com/course/build-reactive-restful-apis-using-spring-boot-webflux/learn/lecture/28870214#overview
+link source = https://github.com/dilipsundarraj1/reactive-spring-webflux/tree/final
+
+current video = 117
+
+note:
+5.) Kenapa kita harus menggunakan reactive programming? Karena untuk memenuhi kebutuhan pengguna saat ini dengan banyaknya user. Dengan model tradisional monolith dan dengan MVC Spring saja, itu tidaklah cukup karena ia memiliki sifat blocking (synchronous) secara bawaan. Bayangkan kita memiliki 100000 user dan mereka melakukan request secara bersamaan, akan menguras konsumsi memori dan Waktu (latency/keterlambatan). Disinilah peran penting konsep microservice ini
+
+6.) Concurrency APIs in Java: Future dan CompletableFuture
+
+7.) ...
+
+8.)
+
+(represent db, remoteService, and source)
+public interface Publisher<T> {
+	public void subscribe(Subscriber<? super T> s);
+}
+
+public interface Subscriber<T> {
+	public void onSubscribe(Subscription s);
+	public void onNext(T t); <-- how the data is sent to the caller (subscriber)
+	public void onError(Throwable t);
+	public void onComplete(); <-- how the data source notifies the app that there's no more data
+}
+
+
+public interface Subscription {
+	public void request(long n);
+	public void cancel();
+}
+
+public interface Processor<T, R> extends Subscriber<T>, Publisher<R> {
+}
+
+*Processor extends Subscriber and Publisher
+ - Processor can behave as a Subscriber and Publisher
+ - Not really used this on a day basis
+
+
+9.)
+Anytime you build a Spring WebFlux app using the Spring Boot, its going to come up with an embedded server in Spring WebFlux. Default embedded server is Netty. Netty is a popular runtime that handles the non-blocking IO for you behind the scenes.
+
+10.)
+Source for project reactor = https://projectreactor.io/
+
+11.) Flux and Mono is part of the reactor-core module
+ - Flux is a reactive type to represent 0 to N elements 
+ Flux<T> digunakan untuk banyak data atau streaming data.
+ Let's say you make a request to a DB or a remote service, which is going to give you more than one element as part of the request.
+ then you would use a flux type to represent that data.
+
+ - Mono is a reactive type to represent 0 to 1 element
+   Mono<T> digunakan untuk satu data atau tidak ada data.
+   Let's say you make a request to a DB or a remote service, which is going to fetch you one element. then in that case you would use a mono to represent the data.
+
+12.)
+source GitHub = https://github.com/dilipsundarraj1?tab=repositories
+
+19.) Reactive Streams are not Immutable
+It means, you can't change the streams unless you do it directly:
+// correct
+Flux.fromIterable(ImmutableList.of("alex", "benjamin", "chloe"))
+            .map(String::toUpperCase)
+
+// incorrect
+var namesFlux = Flux.fromIterable(ImmutableList.of("alex", "benjamin", "chloe"));
+        namesFlux.map(String::toUpperCase);
+
+
+22.)
+map() 
+- one to one transformation
+- does the simple transformation from T to V
+- used for simple synchronous transformations
+- does not support transformations that returns Publisher
+
+flatMap()
+- one to N transformations
+- does more than just transformation. Subscribes to Flux or Mono that's part of the transformation and then flattens it and sends it downstream
+- used for asynchronous transformations
+- use it with transformations that returns publisher
+
+23.) 
+concatMap()
+- works similar to flatMap()
+- Only difference is that concatMap() preserves the ordering sequences of the Reactive Streams / jadi dia tetap akan mengembalikan order sesuai tidak terpengaruh async delay pada case ini / fix the ordering issues
+so use the flatMap you can processing FASTER but not ordering, but with concatMap you can save the ordering but less faster processing
+
+27.)
+- defaultIfEmpty() operator accepts the actual type: string, int, etc
+- switchIfEmpty() operator accepts a publisher (flux and mono)
+
+29.)
+- concat() - static method in Flux
+- concatWith() - instance method in Flux and Mono
+
+30.)
+- merge() - static method in Flux
+- mergeWith() - instance method in Flux and Mono
+
+32.)
+Zip two publishers together into one
+- zip() - static method in Flux
+- zipWith() - instance method in Flux and Mono
+
+33.) 
+https://docs.spring.io/spring-framework/docs/5.0.19.RELEASE/spring-framework-reference/web-reactive.html
+
+40.)
+@WebFluxTest 
+What this annotation is going to do, this is going to basically take in a parameter which is controller, and then you need to pass the controller you're going to test against actually:
+@WebFluxTest(controllers = FluxAndMonoController.class) <-- class that you want to test
+
+It will gives you access to all endpoint of this class
+
+
+47.)
+look for the build.gradle file and see:
+
+'de.flapdoodle.embed:de.flapdoodle.embed.mongo'
+
+This particular dependency is something which we are going to use in order to write integration test because what this is going to do is this is going to spin up an embedded MongoDB and we are going to have our integration test interact with the embedded MongoDB. So you DON'T NEED to have the actual database installed in your machine in order to run the integration test.
+
+@DataMongoTest --> What this is going to do is this is going to scan your application and then it's going to look for the repository classes and then it's going to make the class available in your test case. So in a way you don't have to instantiate the whole spring application context in order to write an integration test for the database layer. This is going to have the test cases executed faster compared to spinning up the whole spring context.
+
+59.)
+Unit Test is a kind of test WHICH TESTS ONLY the class and method of interest and mocks the next layer of the code
+
+Benefits of unit test:
+- unit tests are faster compared to integration tests
+- unit tests are handy for performing Bean Validations
+
+
+
+92. )
+Web Client is a reactive non-blocking Rest Client
+
+100. ) WireMock 
+We are using WireMock to handling test for service MoviesService that using others Service
+
+105. ) Why retry failed http calls?
+- Retrying failed calls
+    - Retrying the failed call N number of times before giving up -> you just need to retry the failed call and another approach could be retried
+    - Retry the failed call with a backoff
+    - Retry specific exceptions
+        - Retry only 5xx not 4xx exceptions

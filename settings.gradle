@@ -1,0 +1,6 @@
+rootProject.name = 'reactive-spring-webflux-2'
+include 'movies-review-service'
+include 'movies-service'
+include 'movies-info-service'
+include 'reactive-programming-using-reactor'
+
